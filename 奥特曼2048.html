@@ -170,7 +170,7 @@
   }
 
   /* ===== 状态栏 ===== */
-  .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; }
   .status-chip {
     font-size: 11px;
     font-weight: 500;
@@ -194,6 +194,77 @@
   }
   .status-chip.timer.urgent { animation: timerBlink 0.8s ease-in-out infinite; }
   .status-chip[hidden] { display: none !important; }
+
+  /* 最高形态 → 下一形态的进化进度 */
+  .evo-chip {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 10px 5px;
+    line-height: 1.15;
+  }
+  .evo-chip #topChip {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .evo-track {
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(60, 60, 67, 0.12);
+    overflow: hidden;
+  }
+  .evo-fill {
+    display: block;
+    height: 100%;
+    width: 6.7%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--blue), #5ac8fa);
+    transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s ease;
+  }
+  .evo-chip.complete .evo-fill { background: linear-gradient(90deg, #ffb340, #ffd45e); }
+  .evo-chip.complete #topChip { color: #b25e00; font-weight: 600; }
+
+  /* 音效 / 触感开关 */
+  .sound-btn {
+    margin-left: auto;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--blue);
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(60, 60, 67, 0.07);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    transition: transform 0.16s ease, background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+  }
+  .sound-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+  .sound-btn .spk { fill: currentColor; stroke-width: 1.4; }
+  .sound-btn .mute { display: none; }
+  .sound-btn.muted { color: var(--tertiary); background: rgba(255, 255, 255, 0.42); }
+  .sound-btn.muted .wave { display: none; }
+  .sound-btn.muted .mute { display: block; }
+  .sound-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.9); }
+  .sound-btn:active { transform: scale(0.94); }
   @keyframes timerBlink {
     50% { background: var(--red); border-color: transparent; color: #ffffff; }
   }
@@ -244,6 +315,67 @@
     box-shadow: 0 8px 20px rgba(0, 122, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
   .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ===== 图鉴与特效：可折叠抽屉 ===== */
+  .gallery-toggle {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--label);
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(60, 60, 67, 0.07);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+    transition: background 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
+  }
+  .gallery-toggle:hover { background: rgba(255, 255, 255, 0.86); }
+  .gallery-toggle:active { transform: scale(0.992); }
+  .gt-icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    color: var(--blue);
+    flex: 0 0 auto;
+  }
+  .gt-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .gt-label { font-size: 12.5px; font-weight: 600; letter-spacing: -0.1px; }
+  .gt-sub { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--tertiary); white-space: nowrap; }
+  .gt-chev {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--tertiary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .gallery-toggle[aria-expanded="false"] .gt-chev { transform: rotate(-90deg); }
+  .gallery-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 6px;
+    transition: grid-template-rows 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease, margin-bottom 0.28s ease;
+  }
+  .gallery-body.collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+  }
+  .gallery-inner { min-height: 0; overflow: hidden; }
+  .gallery-body.collapsed .gallery-inner { visibility: hidden; transition: visibility 0s linear 0.28s; }
 
   /* ===== 特效预览按钮 ===== */
   .preview { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
@@ -457,6 +589,95 @@
   .tile.pop { animation: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes appear { from { scale: 0.84; opacity: 0; } to { scale: 1; opacity: 1; } }
   @keyframes pop { 0% { scale: 1; } 45% { scale: 1.09; } 100% { scale: 1; } }
+
+  /* ===== 首次上手引导 ===== */
+  .coach {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.26s ease;
+  }
+  .coach[hidden] { display: none !important; }
+  .coach.show { opacity: 1; }
+  .coach-card {
+    width: min(100%, 268px);
+    padding: 15px 16px 14px;
+    border-radius: 22px;
+    background: rgba(24, 24, 30, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(24px) saturate(1.35);
+    backdrop-filter: blur(24px) saturate(1.35);
+    color: #ffffff;
+    transform: translateY(8px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+  .coach.show .coach-card { transform: none; }
+  .coach-kicker {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #7cc4ff;
+  }
+  .coach-title {
+    margin: 3px 0 11px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: #ffffff;
+  }
+  .coach-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 7px 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .coach-row b {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(10, 132, 255, 0.24);
+    border: 1px solid rgba(124, 196, 255, 0.34);
+    color: #a7d7ff;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .coach-btn {
+    appearance: none;
+    pointer-events: auto;
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(180deg, var(--blue-bright), var(--blue));
+    box-shadow: 0 6px 14px rgba(0, 122, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 0.16s ease, filter 0.18s ease;
+  }
+  .coach-btn:hover { filter: brightness(1.06); }
+  .coach-btn:active { transform: scale(0.97); }
 
   /* ===== 结算遮罩 ===== */
   .overlay {
@@ -1315,10 +1536,50 @@
     .score-box .value { font-size: 21px; }
     .mode-chip { font-size: 11.5px; padding: 8px 7px; }
     .status-chip { font-size: 10px; padding: 4px 8px; }
+    .evo-chip { padding: 3px 8px 4px; gap: 2px; }
+    .sound-btn { width: 28px; height: 28px; }
     .controls { gap: 6px; }
     .controls .btn { font-size: 12.5px; padding: 9px 6px; min-height: 42px; }
     .btn { font-size: 13px; padding: 10px 14px; }
     .modal-card { padding: 18px 16px 16px; border-radius: 24px; }
+  }
+
+  /* 手机端纵向收紧，让首屏完整放下棋盘 */
+  @media (max-width: 640px) {
+    body { padding: 18px 14px max(28px, env(safe-area-inset-bottom)); }
+    .topbar { margin-bottom: 12px; gap: 12px; }
+    .sub { margin-top: 7px; }
+    .mode-bar { margin-bottom: 8px; }
+    .status-bar { margin-bottom: 8px; }
+    .controls { margin-bottom: 8px; }
+    .gallery-toggle { margin-bottom: 8px; }
+    .gallery-body { margin-bottom: 2px; }
+    .roster { padding-bottom: 8px; }
+    .board { border-radius: 24px; }
+  }
+  @media (max-width: 640px) and (max-height: 760px) {
+    body { padding-top: 10px; }
+    .topbar { margin-bottom: 8px; }
+    h1 { font-size: 38px; }
+    .sub { margin-top: 5px; font-size: 11.5px; }
+    .tag { font-size: 9.5px; padding: 3px 7px; }
+    .score-box { min-width: 62px; padding: 5px 8px 6px; border-radius: 16px; }
+    .score-box .label { font-size: 9.5px; }
+    .score-box .value { font-size: 19px; }
+    .mode-bar { padding: 2px; margin-bottom: 6px; border-radius: 14px; }
+    .mode-chip { padding: 7px 6px; font-size: 11px; }
+    .status-bar { margin-bottom: 6px; gap: 5px; }
+    .status-chip { padding: 3px 8px; font-size: 10px; }
+    .evo-chip { padding: 3px 8px 4px; gap: 2px; }
+    .sound-btn { width: 27px; height: 27px; }
+    .controls { margin-bottom: 6px; }
+    .controls .btn { min-height: 36px; padding: 7px 6px; font-size: 12.5px; }
+    .gallery-toggle { min-height: 32px; padding: 6px 10px; margin-bottom: 6px; border-radius: 12px; }
+    .gt-label { font-size: 12px; }
+    .coach-card { padding: 12px 14px 12px; border-radius: 20px; }
+    .coach-title { font-size: 16px; margin: 2px 0 8px; }
+    .coach-row { margin: 5px 0; font-size: 11.5px; }
+    .coach-btn { min-height: 34px; margin-top: 9px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1364,7 +1625,18 @@
     <span class="status-chip" id="modeInfo">经典模式 · 4×4 无限挑战</span>
     <span class="status-chip timer" id="timerChip" hidden>03:00</span>
     <span class="status-chip" id="movesChip">步数 0</span>
-    <span class="status-chip" id="topChip">最高形态：尚未登场</span>
+    <span class="status-chip evo-chip" id="evoChip">
+      <span id="topChip">初代 → 赛文 · 差 2</span>
+      <span class="evo-track" aria-hidden="true"><i class="evo-fill" id="evoFill"></i></span>
+    </span>
+    <button class="sound-btn" id="soundBtn" type="button" aria-label="音效：开" aria-pressed="true" title="音效与触感：开">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="spk" d="M4 9.6h3.4L12 6v12l-4.6-3.6H4z"/>
+        <path class="wave" d="M15.2 9.2a4.4 4.4 0 0 1 0 5.6"/>
+        <path class="wave w2" d="M17.8 6.9a7.9 7.9 0 0 1 0 10.2"/>
+        <path class="mute" d="M15.4 9.4l4.8 5.2m0-5.2l-4.8 5.2"/>
+      </svg>
+    </button>
   </div>
 
   <div class="controls">
@@ -1374,19 +1646,41 @@
     <button class="btn" id="openShare" type="button"><span>分享战绩</span></button>
   </div>
 
-  <div class="preview">
-    <span class="preview-label">特效预览</span>
-    <button class="mini" id="previewAll" type="button"><span>全员巡礼</span></button>
-    <button class="mini" id="previewZero" type="button"><span>赛罗登场</span></button>
-    <button class="mini" id="previewShining" type="button"><span>光辉赛罗</span></button>
-    <button class="mini" id="previewLegends" type="button"><span>传说巡礼</span></button>
+  <button class="gallery-toggle" id="galleryToggle" type="button" aria-expanded="true" aria-controls="galleryBody">
+    <span class="gt-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg>
+    </span>
+    <span class="gt-label">光之国图鉴与特效</span>
+    <span class="gt-sub" id="galleryHint">16 位奥特曼</span>
+    <svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+  </button>
+  <div class="gallery-body" id="galleryBody">
+    <div class="gallery-inner">
+      <div class="preview">
+        <span class="preview-label">特效预览</span>
+        <button class="mini" id="previewAll" type="button"><span>全员巡礼</span></button>
+        <button class="mini" id="previewZero" type="button"><span>赛罗登场</span></button>
+        <button class="mini" id="previewShining" type="button"><span>光辉赛罗</span></button>
+        <button class="mini" id="previewLegends" type="button"><span>传说巡礼</span></button>
+      </div>
+      <div class="roster" id="roster"></div>
+    </div>
   </div>
-  <div class="roster" id="roster"></div>
 
   <div class="board" id="board">
     <div class="overlay" id="overlay"></div>
     <div class="ent" id="ent" aria-hidden="true"></div>
     <div class="fx" id="fx" aria-hidden="true"></div>
+    <div class="coach" id="coach" hidden>
+      <div class="coach-card" role="note" aria-label="新手引导">
+        <span class="coach-kicker">第一次来到光之国？</span>
+        <div class="coach-title">三步合出赛罗</div>
+        <div class="coach-row"><b>1</b><span>滑动屏幕或按方向键移动方块</span></div>
+        <div class="coach-row"><b>2</b><span>相同奥特曼相遇，就会合体进化</span></div>
+        <div class="coach-row"><b>3</b><span>先合出 2048，赛罗就会登场</span></div>
+        <button class="coach-btn" id="coachClose" type="button">开始游戏</button>
+      </div>
+    </div>
   </div>
 
   <p class="evo"><span>进化路线：初代 → 赛文 → 艾斯 → 杰克 → 泰罗 → 雷欧 → 爱迪 → 迪迦 → 戴拿 → 盖亚 → 赛罗 → 光辉赛罗 → 诺亚 → 奥特之王 → 雷杰多 → 赛迦</span></p>
@@ -1457,6 +1751,14 @@
   var sharePreviewWrap = document.getElementById('sharePreviewWrap');
   var sharePreview = null;
   var toastEl = document.getElementById('toast');
+  var evoChip = document.getElementById('evoChip');
+  var evoFill = document.getElementById('evoFill');
+  var soundBtn = document.getElementById('soundBtn');
+  var galleryToggle = document.getElementById('galleryToggle');
+  var galleryBody = document.getElementById('galleryBody');
+  var galleryHint = document.getElementById('galleryHint');
+  var coachEl = document.getElementById('coach');
+  var coachCloseBtn = document.getElementById('coachClose');
 
   var MODE_NAMES = {
     classic: '经典模式',
@@ -1482,10 +1784,10 @@
 
   var FORMS = {
     2:    { name: '初代', full: '初代奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/G0bjbSVfSobtUoxXjwWcJMgEn50', pos: '76% 28%', c1: '#ffffff', c2: '#e2433b', glyph: '光', kind: 'beam',  line: '斯派修姆光线 · 参上！' },
-    4:    { name: '赛文', full: '赛文奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BZUhb0cuEo2lpqxSHoNckOFGnOh', pos: '50% 18%', c1: '#7fb0ff', c2: '#ffd24a', glyph: '星', kind: 'slash', line: '头镖一闪 · 恒星观测员！' },
+    4:    { name: '赛文', full: '赛文奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XEJRbVqwAoyPBKxuLzkc5rWFnqd', pos: '50% 38%', c1: '#7fb0ff', c2: '#ffd24a', glyph: '星', kind: 'slash', line: '头镖一闪 · 恒星观测员！' },
     8:    { name: '艾斯', full: '艾斯奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IbXpb9FR1owuGqxADWYclfHLntc', pos: '50% 30%', c1: '#ff8a4c', c2: '#ffffff', glyph: '刃', kind: 'blade', line: '梅塔利姆光线 · 光线王！' },
     16:   { name: '杰克', full: '杰克奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LvHzb2sxno73qIxw1rOcUuPVnWb', pos: '50% 12%', c1: '#5bc8ff', c2: '#ff5546', glyph: '镯', kind: 'ring',  line: '奥特手镯 · 归来的战士！' },
-    32:   { name: '泰罗', full: '泰罗奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D8JQbQvelo4HJ0xYYUYcBo75nde', pos: '62% 30%', c1: '#ff7a2e', c2: '#ffd35c', glyph: '焰', kind: 'flame', line: '斯特利姆光线 · 光之国太子！' },
+    32:   { name: '泰罗', full: '泰罗奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TgLhbVyx1oa9Jzx1aRScaC5onWf', pos: '50% 40%', c1: '#ff7a2e', c2: '#ffd35c', glyph: '焰', kind: 'flame', line: '斯特利姆光线 · 光之国太子！' },
     64:   { name: '雷欧', full: '雷欧奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BVBwbOSw6osSqoxbRQYc8bM6n0d', pos: '35% 30%', c1: '#ff4b3a', c2: '#ffb347', glyph: '狮', kind: 'flame', line: '雷欧飞踢 · 格斗之王！' },
     128:  { name: '爱迪', full: '爱迪奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qfy3b0zPqo9kYSxtHnmcQOzSnmz', pos: '72% 25%', c1: '#7fe0ff', c2: '#ffd76a', glyph: '全', kind: 'star',  line: '沙库修姆光线 · 全能王！' },
     256:  { name: '迪迦', full: '迪迦奥特曼', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GBX5bH98jo3sAwxfDrRcdkQQnJe', pos: '51% 30%', c1: '#b78bff', c2: '#ffe08a', glyph: '迪', kind: 'burst', line: '哉佩利敖光线 · 光之巨人！' },
@@ -1572,6 +1874,14 @@
   var timerId = null;
   var scoreCommitted = false;
   var toastTimer = null;
+  var soundOn = true;
+  var audioCtx = null;
+  var masterGain = null;
+  var urgentSec = -1;
+  var galleryOpen = true;
+  var coachTimer = null;
+  var SOUND_KEY = 'game2048_ultraman_sound_v1';
+  var COACH_KEY = 'game2048_ultraman_coach_v1';
   var shareCanvas = document.createElement('canvas');
   shareCanvas.width = 720;
   shareCanvas.height = 960;
@@ -1606,6 +1916,198 @@
   function writeJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); }
     catch (e) { /* 忽略隐私模式下的存储失败 */ }
+  }
+
+  /* ---------- Web Audio 轻量音效与触感 ---------- */
+  var MERGE_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32];
+
+  function loadSoundPref() {
+    soundOn = readJSON(SOUND_KEY, true) !== false;
+    applySoundUI();
+  }
+
+  function applySoundUI() {
+    if (!soundBtn) return;
+    soundBtn.classList.toggle('muted', !soundOn);
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', soundOn ? '音效：开' : '音效：关');
+    soundBtn.title = soundOn ? '音效与触感：开（点击关闭）' : '音效与触感：关（点击开启）';
+  }
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!audioCtx) {
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.85;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function unlockAudio() { if (soundOn) ensureAudio(); }
+
+  function tone(freq, dur, opt) {
+    var ctx = ensureAudio();
+    if (!ctx || !masterGain) return;
+    opt = opt || {};
+    try {
+      var t0 = ctx.currentTime + (opt.delay || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = opt.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (opt.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t0 + dur);
+      var vol = opt.vol == null ? 0.04 : opt.vol;
+      var atk = opt.attack == null ? 0.008 : opt.attack;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(atk, dur * 0.5));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    } catch (e) { /* 忽略音频节点异常 */ }
+  }
+
+  function airNoise(dur, vol, delay, fromHz, toHz) {
+    var ctx = ensureAudio();
+    if (!ctx || !masterGain) return;
+    try {
+      var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.Q.value = 1.1;
+      var t0 = ctx.currentTime + (delay || 0);
+      filt.frequency.setValueAtTime(fromHz || 900, t0);
+      filt.frequency.exponentialRampToValueAtTime(toHz || 1800, t0 + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.28);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(masterGain);
+      src.start(t0);
+      src.stop(t0 + dur);
+    } catch (e) {}
+  }
+
+  function haptic(pattern) {
+    if (!soundOn || !navigator.vibrate) return;
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function sfxMove() {
+    var f = 196 + (Math.random() < 0.5 ? -12 : 12);
+    tone(f, 0.05, { type: 'triangle', vol: 0.03, attack: 0.004, to: f * 0.82 });
+  }
+
+  function sfxMerge(val, count) {
+    var e = Math.round(Math.log(val) / Math.LN2);
+    var idx = Math.max(0, Math.min(MERGE_SCALE.length - 1, e - 2));
+    var freq = MERGE_SCALE[idx];
+    tone(freq, 0.18, { type: 'sine', vol: 0.045, attack: 0.006 });
+    tone(freq * 2, 0.14, { type: 'triangle', vol: 0.014, attack: 0.004, delay: 0.012 });
+    if (count > 1) {
+      var nextFreq = MERGE_SCALE[Math.min(MERGE_SCALE.length - 1, idx + 1)];
+      tone(nextFreq, 0.16, { type: 'sine', vol: 0.024, attack: 0.006, delay: 0.055 });
+    }
+    if (e >= 10) tone(freq * 1.5, 0.22, { type: 'sine', vol: 0.022, attack: 0.02, delay: 0.05 });
+    haptic(8);
+  }
+
+  function sfxUndo() {
+    tone(392, 0.1, { type: 'sine', vol: 0.028, to: 294 });
+  }
+
+  function sfxNew() {
+    tone(440, 0.1, { type: 'sine', vol: 0.028 });
+    tone(660, 0.16, { type: 'sine', vol: 0.024, delay: 0.07 });
+  }
+
+  function sfxEntrance(val, isPreview) {
+    var e = Math.round(Math.log(val || 2) / Math.LN2);
+    var notes = [659.25, 783.99, 880, 1046.5, 1174.66];
+    var base = notes[Math.abs(e - 2) % notes.length];
+    var k = isPreview ? 0.62 : 1;
+    tone(base, 0.16, { type: 'sine', vol: 0.032 * k, attack: 0.006 });
+    tone(base * 1.5, 0.24, { type: 'sine', vol: 0.02 * k, attack: 0.01, delay: 0.07 });
+    airNoise(0.22, 0.012 * k, 0, 1800, 3600);
+  }
+
+  function sfxFx(mega, isPreview) {
+    var k = isPreview ? 0.72 : 1;
+    tone(mega ? 98 : 130.81, 0.75, { type: 'sine', vol: 0.075 * k, attack: 0.05, to: mega ? 49 : 65.4 });
+    tone(mega ? 392 : 523.25, 0.9, { type: 'sine', vol: 0.026 * k, attack: 0.16, delay: 0.04 });
+    tone(mega ? 587.33 : 659.25, 0.8, { type: 'triangle', vol: 0.015 * k, attack: 0.18, delay: 0.12 });
+    airNoise(0.95, 0.026 * k, 0.02, 700, mega ? 3400 : 2600);
+    haptic(mega ? [22, 36, 28] : [16, 26, 18]);
+  }
+
+  function sfxGameOver() {
+    tone(392, 0.26, { type: 'triangle', vol: 0.032, delay: 0 });
+    tone(329.63, 0.28, { type: 'triangle', vol: 0.03, delay: 0.15 });
+    tone(261.63, 0.42, { type: 'sine', vol: 0.034, delay: 0.31 });
+    haptic([12, 40, 16]);
+  }
+
+  function sfxUrgent(sec) {
+    tone(sec <= 3 ? 1046.5 : 880, 0.045, { type: 'sine', vol: sec <= 3 ? 0.032 : 0.02, attack: 0.004 });
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    writeJSON(SOUND_KEY, soundOn);
+    applySoundUI();
+    if (soundOn) {
+      ensureAudio();
+      tone(660, 0.08, { type: 'sine', vol: 0.03 });
+      tone(880, 0.1, { type: 'sine', vol: 0.026, delay: 0.06 });
+    } else if (audioCtx && audioCtx.state === 'running') {
+      try { audioCtx.suspend(); } catch (e) {}
+    }
+  }
+
+  /* ---------- 图鉴抽屉与首次上手引导 ---------- */
+  function setGalleryOpen(open) {
+    galleryOpen = !!open;
+    galleryBody.classList.toggle('collapsed', !galleryOpen);
+    galleryToggle.setAttribute('aria-expanded', galleryOpen ? 'true' : 'false');
+    galleryHint.textContent = galleryOpen ? '收起' : '16 位奥特曼 · 展开';
+  }
+
+  function initGallery() {
+    var compact = !!(window.matchMedia && window.matchMedia('(max-width: 640px), (max-height: 520px)').matches);
+    setGalleryOpen(!compact);
+  }
+
+  function coachSeen() { return readJSON(COACH_KEY, false) === true; }
+
+  function showCoachIfNeeded() {
+    if (!coachEl || coachSeen()) return;
+    if ((location.hash || '').length > 1) return;
+    coachEl.hidden = false;
+    void coachEl.offsetWidth;
+    coachEl.classList.add('show');
+  }
+
+  function dismissCoach() {
+    if (!coachEl || coachEl.hidden) return;
+    coachEl.classList.remove('show');
+    writeJSON(COACH_KEY, true);
+    clearTimeout(coachTimer);
+    coachTimer = setTimeout(function () { coachEl.hidden = true; }, 280);
   }
 
   function loadBest() {
@@ -1766,7 +2268,29 @@
 
   function updateTopChip() {
     var mx = getMaxTile();
-    topChip.textContent = mx ? '最高形态：' + formOf(mx).name : '最高形态：尚未登场';
+    if (!mx) {
+      topChip.textContent = '初代 → 赛文 · 差 2';
+      evoFill.style.width = '0%';
+      evoChip.classList.remove('complete');
+      return;
+    }
+    var info = formOf(mx);
+    if (mx >= MAX_VAL) {
+      topChip.textContent = '赛迦 · 传说圆满';
+      evoFill.style.width = '100%';
+      evoChip.classList.add('complete');
+      evoChip.setAttribute('aria-label', '最高形态：赛迦，已达成全部形态');
+      return;
+    }
+    evoChip.classList.remove('complete');
+    var nextVal = mx * 2;
+    var nextName = formOf(nextVal).name;
+    var gap = nextVal - mx;
+    var level = Math.round(Math.log(mx) / Math.LN2);
+    var pct = Math.max(4, Math.min(100, (level / 16) * 100));
+    topChip.textContent = info.name + ' → ' + nextName + ' · 差 ' + gap;
+    evoFill.style.width = pct.toFixed(1) + '%';
+    evoChip.setAttribute('aria-label', '最高形态：' + info.name + '，下一形态：' + nextName + '，还差 ' + gap);
   }
 
   function updateLabels() {
@@ -1847,6 +2371,7 @@
 
   function resumeTimedWith(ms) {
     stopTimer();
+    urgentSec = -1;
     timeLeft = ms;
     lastTick = Date.now();
     updateTimerUI();
@@ -1858,7 +2383,8 @@
   function tickTimer() {
     if (mode !== 'timed') return;
     var now = Date.now();
-    if (!timerPaused()) timeLeft -= (now - lastTick);
+    var paused = timerPaused();
+    if (!paused) timeLeft -= (now - lastTick);
     lastTick = now;
     if (timeLeft <= 0) {
       timeLeft = 0;
@@ -1867,6 +2393,13 @@
       return;
     }
     updateTimerUI();
+    if (!paused && timeLeft <= 10000) {
+      var sec = Math.ceil(timeLeft / 1000);
+      if (sec > 0 && sec !== urgentSec) {
+        urgentSec = sec;
+        sfxUrgent(sec);
+      }
+    }
   }
 
   function endTimedGame() {
@@ -2002,6 +2535,8 @@
     if (moving || !undoStack.length || fxEl.classList.contains('show')) return;
     if (overlay.classList.contains('show')) return;
     restoreSnapshot(undoStack.pop());
+    sfxUndo();
+    haptic(5);
   }
 
   /* ---------- 移动与合体逻辑 ---------- */
@@ -2045,6 +2580,7 @@
     var reached2048 = false;
     var reachedMega = 0;
     var freshVal = null;
+    var mergedMax = 0;
 
     for (var li = 0; li < lines.length; li++) {
       var cells = lines[li];
@@ -2062,6 +2598,7 @@
           var nt = { id: idCounter++, val: t.val * 2, r: target.r, c: target.c };
           newGrid[target.r][target.c] = nt;
           mergeList.push({ a: t, b: other, nt: nt });
+          if (nt.val > mergedMax) mergedMax = nt.val;
           awardPoints(nt.val);
           if (nt.val === 2048 && !won) { won = true; reached2048 = true; }
           if (nt.val >= 4096 && !wonHigh[nt.val]) {
@@ -2090,6 +2627,8 @@
 
     if (!moved) return;
 
+    dismissCoach();
+    sfxMove();
     grid = newGrid;
     moves += 1;
     undoStack.push(snapshot);
@@ -2127,6 +2666,7 @@
         tileEls.set(item.nt.id, makeTileEl(item.nt, 'pop'));
       }
       addRandomTile();
+      if (mergeList.length) sfxMerge(mergedMax, mergeList.length);
       moving = false;
       updateUndoBtn();
       updateScoreUI(false);
@@ -2159,7 +2699,7 @@
     entEl.innerHTML = '';
   }
 
-  function showEnt(val) {
+  function showEnt(val, isPreview) {
     var info = formOf(val);
     clearTimeout(entTimer);
     var particles = '';
@@ -2183,13 +2723,14 @@
       '<div class="ent-card"><img src="' + info.img + '" alt="' + info.full + '" style="object-position:' + info.pos + '" draggable="false"></div>' +
       '<div class="ent-title"><span>' + info.full + '</span></div>' +
       '<div class="ent-sub"><span>' + info.line + '</span></div>';
+    sfxEntrance(val, !!isPreview);
     entTimer = setTimeout(function () { entEl.classList.remove('show'); }, 1500);
   }
 
   function playEntrance(val, isPreview, forceSmall) {
-    if (forceSmall) { showEnt(val); return; }
+    if (forceSmall) { showEnt(val, isPreview); return; }
     if (FX_BY_VAL[val]) { showFx(FX[FX_BY_VAL[val]], isPreview); return; }
-    showEnt(val);
+    showEnt(val, isPreview);
   }
 
   function stopShowcase() {
@@ -2289,6 +2830,7 @@
           : '<button class="btn primary" id="fxContinue" type="button"><span>继续挑战</span></button>' +
             '<button class="btn" id="fxRestart" type="button"><span>再来一局</span></button>') +
       '</div>';
+    sfxFx(!!cfg.mega, !!isPreview);
 
     if (isPreview) {
       var closeBtn = document.getElementById('fxClose');
@@ -2326,6 +2868,7 @@
         '<button class="btn" id="ovShare" type="button"><span>分享战绩</span></button>' +
       '</div>';
     overlay.classList.add('show');
+    sfxGameOver();
 
     var restartBtn = document.getElementById('ovRestart');
     if (restartBtn) restartBtn.onclick = function () { startNewGame(); };
@@ -2345,6 +2888,7 @@
   function startNewGame() {
     commitScore();
     resetGame();
+    sfxNew();
   }
 
   function resetGame() {
@@ -2766,7 +3310,11 @@ function drawShareCard(img) {
   }
 
   /* ---------- 输入事件 ---------- */
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('touchstart', unlockAudio, { passive: true });
+
   window.addEventListener('keydown', function (e) {
+    unlockAudio();
     var key = (e.key || '').toLowerCase();
     if (key === 'escape') {
       if (shareModal.classList.contains('show')) closeModal(shareModal);
@@ -2820,6 +3368,9 @@ function drawShareCard(img) {
 
   newBtn.addEventListener('click', startNewGame);
   undoBtn.addEventListener('click', undo);
+  soundBtn.addEventListener('click', toggleSound);
+  galleryToggle.addEventListener('click', function () { setGalleryOpen(!galleryOpen); });
+  coachCloseBtn.addEventListener('click', function (e) { e.stopPropagation(); dismissCoach(); });
   previewAllBtn.addEventListener('click', startShowcase);
   previewZeroBtn.addEventListener('click', function () { stopShowcase(); hideEntNow(); showFx(FX.zero, true); });
   previewShiningBtn.addEventListener('click', function () { stopShowcase(); hideEntNow(); showFx(FX.shining, true); });
@@ -2837,12 +3388,15 @@ function drawShareCard(img) {
 
   /* ---------- 启动 ---------- */
   dailyDateKey = todayKey();
+  loadSoundPref();
+  initGallery();
   loadBest();
   loadLeaderboard();
   calcMetrics();
   buildCells();
   buildRoster();
   resetGame();
+  showCoachIfNeeded();
 
   /* ---------- 通过网址 hash 直接自动播放特效 ---------- */
   function autoPlayFromHash() {
